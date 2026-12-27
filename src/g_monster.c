@@ -1,4 +1,7 @@
 #include "g_local.h"
+#ifndef _WIN32
+#include <sys/stat.h>	//mkdir
+#endif
 
 void InitiallyDead (edict_t *self);
 
@@ -1311,13 +1314,13 @@ int PatchMonsterModel (char *modelname)
 
 	// save new model
 	sprintf (outfilename, "%s/models", gamedir->string);	// make some dirs if needed
-	mkdir (outfilename, 755);
+	mkdir (outfilename, 0755);
 	strcat (outfilename,"/monsters");
-	mkdir (outfilename, 755);
+	mkdir (outfilename, 0755);
 	sprintf (outfilename, "%s/%s", gamedir->string, modelname);
 	p = strstr(outfilename,"/tris.md2");
 	*p = 0;
-	mkdir (outfilename, 755);
+	mkdir (outfilename, 0755);
 
 	sprintf (outfilename, "%s/%s", gamedir->string, modelname);
 

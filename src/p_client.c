@@ -649,7 +649,7 @@ void SelectStartWeapon (gclient_t *client, int style)
 	// InitClientPersistant
 	if(style)
 	{
-		for (n = 0; n < MAX_ITEMS; n++)
+		for (n = 0; n < game.num_items; n++)	//(the list is shorter than MAX_ITEMS)
 		{
 			if (itemlist[n].flags & IT_WEAPON)
 				client->pers.inventory[n] = 0;
@@ -1441,7 +1441,7 @@ void PutClientInServer (edict_t *ent)
 	client->original_fov  = client->ps.fov;
 	// end DWH
 
-	client->ps.gunindex = gi.modelindex(client->pers.weapon->view_model);
+	client->ps.gunindex = client->pers.weapon ? gi.modelindex(client->pers.weapon->view_model) : 0;	//(none after a death)
 
 	// clear entity state values
 	ent->s.effects = 0;
@@ -1527,7 +1527,7 @@ void PutClientInServer (edict_t *ent)
 			client->ammo_index = 0;
 		client->weaponstate = WEAPON_READY;
 		client->ps.gunframe = 0;
-		client->ps.gunindex = gi.modelindex(client->pers.weapon->view_model);
+		client->ps.gunindex = client->pers.weapon ? gi.modelindex(client->pers.weapon->view_model) : 0;	//(none after a death)
 		client->ps.gunframe = spawn_gunframe;
 		ent->s.frame        = spawn_modelframe;
 		client->anim_end    = spawn_anim_end;
@@ -2980,7 +2980,7 @@ void ClientBeginServerFrame (edict_t *ent)
 	client = ent->client;
 
 	// DWH
-	if(client->spycam)
+	if(client->spycam && client->camplayer && client->camplayer->client)
 		client = client->camplayer->client;
 
 	// tpp

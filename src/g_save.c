@@ -82,6 +82,22 @@ field_t fields[] = {
 	{"jump", FOFS(monsterinfo.jump), F_FUNCTION, FFL_NOSPAWN},
 	{"checkattack", FOFS(monsterinfo.checkattack), F_FUNCTION, FFL_NOSPAWN},
 	{"currentmove", FOFS(monsterinfo.currentmove), F_MMOVE, FFL_NOSPAWN},
+	// (these were left as addresses, of another run of the game after a load)
+	{"savemove", FOFS(monsterinfo.savemove), F_MMOVE, FFL_NOSPAWN},
+	{"play", FOFS(play), F_FUNCTION, FFL_NOSPAWN},
+	{"healer", FOFS(monsterinfo.healer), F_EDICT, FFL_NOSPAWN},
+	{"leader", FOFS(monsterinfo.leader), F_EDICT, FFL_NOSPAWN},
+	{"old_leader", FOFS(monsterinfo.old_leader), F_EDICT, FFL_NOSPAWN},
+	{"crosshair_ent", FOFS(crosshair), F_EDICT, FFL_NOSPAWN},
+	{"from_ent", FOFS(from), F_EDICT, FFL_NOSPAWN},
+	{"to_ent", FOFS(to), F_EDICT, FFL_NOSPAWN},
+	{"flash_ent", FOFS(flash), F_EDICT, FFL_NOSPAWN},
+	{"reflection0", FOFS(reflection[0]), F_EDICT, FFL_NOSPAWN},
+	{"reflection1", FOFS(reflection[1]), F_EDICT, FFL_NOSPAWN},
+	{"reflection2", FOFS(reflection[2]), F_EDICT, FFL_NOSPAWN},
+	{"reflection3", FOFS(reflection[3]), F_EDICT, FFL_NOSPAWN},
+	{"reflection4", FOFS(reflection[4]), F_EDICT, FFL_NOSPAWN},
+	{"reflection5", FOFS(reflection[5]), F_EDICT, FFL_NOSPAWN},
 
 	{"endfunc", FOFS(moveinfo.endfunc), F_FUNCTION, FFL_NOSPAWN},
 
@@ -254,6 +270,14 @@ field_t		clientfields[] =
 	{"newweapon", CLOFS(newweapon), F_ITEM},
 	{"chasecam", CLOFS(chasecam), F_EDICT},
 	{"oldplayer", CLOFS(oldplayer), F_EDICT},
+	{"pers.newweapon", CLOFS(pers.newweapon), F_ITEM},
+	{"chase_target", CLOFS(chase_target), F_EDICT},
+	{"push", CLOFS(push), F_EDICT},
+	{"spycam", CLOFS(spycam), F_EDICT},
+	{"monitor", CLOFS(monitor), F_EDICT},
+	{"camplayer", CLOFS(camplayer), F_EDICT},
+	{"laser_sight", CLOFS(laser_sight), F_EDICT},
+	{"homing_rocket", CLOFS(homing_rocket), F_EDICT},
 
 	{NULL, 0, F_INT}
 };
@@ -716,7 +740,7 @@ void ReadField (FILE *f, field_t *field, byte *base)
 		break;
 	case F_EDICT:
 		index = *(int *)p;
-		if ( index == -1 )
+		if ( index < 0 || index >= game.maxentities )
 			*(edict_t **)p = NULL;
 		else
 			*(edict_t **)p = &g_edicts[index];
@@ -838,6 +862,10 @@ void ReadClient (FILE *f, gclient_t *client)
 
 	client->pers.spawn_landmark = false;
 	client->pers.spawn_levelchange = false;
+	// an open text or menu is not part of a save, only where it lay in memory was
+	client->menu = NULL;
+	client->textdisplay = NULL;
+	client->whatsit = NULL;
 	for (field=clientfields ; field->name ; field++)
 	{
 		ReadField (f, field, (byte *)client);
@@ -1251,6 +1279,10 @@ void ReadLevel (char *filename)
 	for (i=0 ; i<globals.num_edicts ; i++)
 	{
 		ent = &g_edicts[i];
+
+		// the one who stands in for a player at a monitor had a client of his own: only its old address came with the save
+		if (i > maxclients->value && ent->client)
+			ent->client = ent->inuse ? calloc(1, sizeof(gclient_t)) : NULL;
 
 		if (!ent->inuse)
 			continue;

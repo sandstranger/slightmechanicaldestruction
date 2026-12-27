@@ -16,9 +16,12 @@ void camera_off (edict_t *ent)
 	ent->client->spycam->flags &= ~FL_ROBOT;
 	if(ent->client->spycam->svflags & SVF_MONSTER)
 		ent->client->spycam->svflags &= ~SVF_NOCLIENT;
-	VectorCopy(ent->client->camplayer->s.origin,ent->s.origin);
-	free(ent->client->camplayer->client); 
-	G_FreeEdict (ent->client->camplayer); 
+	if (ent->client->camplayer)	//(none: died and came again meanwhile)
+	{
+		VectorCopy(ent->client->camplayer->s.origin,ent->s.origin);
+		free(ent->client->camplayer->client); 
+		G_FreeEdict (ent->client->camplayer); 
+	}
 
 	// set angles
 	ent->movetype = MOVETYPE_WALK;
@@ -31,7 +34,7 @@ void camera_off (edict_t *ent)
 	VectorCopy(ent->client->org_viewangles, ent->client->ps.viewangles);
 	VectorCopy(ent->client->org_viewangles, ent->client->v_angle);
 	
-	ent->client->ps.gunindex        = gi.modelindex(ent->client->pers.weapon->view_model);
+	ent->client->ps.gunindex        = ent->client->pers.weapon ? gi.modelindex(ent->client->pers.weapon->view_model) : 0;	//(none after a death)
 	ent->client->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
 	ent->svflags                   &= ~SVF_NOCLIENT;
 	ent->clipmask                   = MASK_PLAYERSOLID;

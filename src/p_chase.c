@@ -93,7 +93,7 @@ void ChasecamRemove (edict_t *ent, int opt)
 	* person reality and aiming */
 	//Don't turn back on during intermission!
 	if (!level.intermissiontime)
-		ent->client->ps.gunindex = gi.modelindex(ent->client->pers.weapon->view_model);
+		ent->client->ps.gunindex = ent->client->pers.weapon ? gi.modelindex(ent->client->pers.weapon->view_model) : 0;	//(none after a death)
 	/* Make our invisible appearance the same model as the display entity
 	* that mimics us while in chasecam mode */
 	ent->s.modelindex = ent->client->oldplayer->s.modelindex;

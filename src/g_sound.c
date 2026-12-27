@@ -614,10 +614,10 @@ void ReadTextureSurfaceAssignments()
 	strcpy(filename,basedir->string);
 	if(strlen(gamedir->string))
 	{
-		strcat(filename,"\\");
+		strcat(filename,"/");
 		strcat(filename,gamedir->string);
 	}
-	strcat(filename,"\\texsurfs.txt");
+	strcat(filename,"/texsurfs.txt");
 	f = fopen(filename,"rt");
 	if(!f)
 		return;

@@ -553,7 +553,7 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 			}
 		}
 		// If we're at a 0, check to see if subsequent words will fit on this line
-		if((!linebreak) && (*p1 == 0) && (p1 < hnd->buffer+hnd->size-1) &&
+		if((!linebreak) && (*p1 == 0) && (p1 > hnd->buffer) && (p1 < hnd->buffer+hnd->size-1) &&
 			(line_length < MAX_LINE_LENGTH) )
 		{
 			// Don't do this if 2 consecutive 0's are found (end of paragraph)

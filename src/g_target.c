@@ -501,7 +501,7 @@ void use_target_changelevel (edict_t *self, edict_t *other, edict_t *activator)
 		int n;
 		if (activator && activator->client)
 		{
-			for (n = 0; n < MAX_ITEMS; n++)
+			for (n = 0; n < game.num_items; n++)	//(the list is shorter than MAX_ITEMS)
 			{
 				// Keep blaster
 				if (!(itemlist[n].flags & IT_WEAPON) || itemlist[n].weapmodel != WEAP_BLASTER )
@@ -1765,7 +1765,7 @@ void SP_target_locator(edict_t *self)
 
 void use_target_anger(edict_t *self, edict_t *other, edict_t *activator)
 {
-	edict_t		*kill_me, *movetarget;
+	edict_t		*kill_me = NULL, *movetarget;
 	edict_t		*t;
 	vec3_t		vec;
 	float		dist, best_dist;
@@ -3089,7 +3089,12 @@ void target_monitor_off (edict_t *self)
 		if (self->target_ent)
 			self->target_ent->svflags &= ~SVF_NOCLIENT;
 	}
-	faker = player->client->camplayer;
+	faker = player->client ? player->client->camplayer : NULL;
+	if (!faker)
+	{	//the player is back already: another monitor ended, or died and came again (that forgets the camera)
+		self->child = NULL;
+		return;
+	}
 	VectorCopy(faker->s.origin,player->s.origin);
 	free(faker->client);
 	G_FreeEdict (faker);
@@ -3104,7 +3109,7 @@ void target_monitor_off (edict_t *self)
 	VectorCopy(player->client->org_viewangles, player->client->ps.viewangles);
 	VectorCopy(player->client->org_viewangles, player->client->v_angle);
 
-	player->client->ps.gunindex        = gi.modelindex(player->client->pers.weapon->view_model);
+	player->client->ps.gunindex        = player->client->pers.weapon ? gi.modelindex(player->client->pers.weapon->view_model) : 0;	//(none after a death)
 	player->client->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
 	player->client->ps.pmove.pm_type   = PM_NORMAL;
 	player->svflags                   &= ~SVF_NOCLIENT;
@@ -3203,8 +3208,10 @@ void use_target_monitor (edict_t *self, edict_t *other, edict_t *activator)
 	edict_t		*monster;
 	gclient_t	*cl;
 
-	if (activator && !activator->client)	//CW - added activator check
+	if (!activator || !activator->client)	//CW - added activator check
 		return;
+	if (activator->client->camplayer && self->child != activator)
+		return;	//looks through another one: its place is kept only once
 
 //CW++  Remove crosshair and HUD whilst looking through monitor.
 	fCrosshair = crosshair->value;
@@ -3261,7 +3268,7 @@ void use_target_monitor (edict_t *self, edict_t *other, edict_t *activator)
 	VectorCopy(activator->mins,faker->mins);
 	VectorCopy(activator->maxs,faker->maxs);
     // create a client so you can pick up items/be shot/etc while in camera
-	cl = (gclient_t *) malloc(sizeof(gclient_t));
+	cl = (gclient_t *) calloc(1, sizeof(gclient_t));	//(it was read as it came)
 	faker->client = cl;
 	faker->target_ent = activator;
 	gi.linkentity (faker);

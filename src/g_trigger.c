@@ -3,6 +3,8 @@
 
 #ifdef _WIN32
 #include <shlobj.h>
+#else
+#include <sys/stat.h>
 #endif
 
 #define TRIGGER_MONSTER      1
@@ -1793,14 +1795,15 @@ entlist_t DoNotMove[] = {
 
 void trans_ent_filename (char *filename)
 {
-	char *gamedirname = "";
-	char *cfgdir;
+	char gamedirname[MAX_OSPATH] = "";
+	char *cfgdir = NULL;
 	char *savedirfilename = "save/trans.ent";
 
 	cvar_t	*gamedircvar = gi.cvar("gamedir", "", 0);
 	if(strlen(gamedircvar->string))
 	{
-		gamedirname = strcat(gamedircvar->string, "/");
+		//(not strcat to the cvar's own string: that wrote past its end, one more slash each time)
+		Com_sprintf(gamedirname, sizeof(gamedirname), "%s/", gamedircvar->string);
 	}
 #ifdef _WIN32
 	char *cur;
@@ -1865,19 +1868,19 @@ void trans_ent_filename (char *filename)
 		}
 	}
 #else
-	char *profile;
-	cfgdir = ".yq2";
-
-	profile = getenv("HOME");
-
-	if (!profile)
-	{
-		GameDirRelativePath(savedirfilename,filename);
-		return;
-	}
+	//in the mod's folder, as the other files: this port runs in FTE, whose saves are elsewhere, and there is no ~/.yq2:
+	//the entities did not come along to the next level
+	(void)cfgdir;
+	(void)gamedirname;
+	GameDirRelativePath("save",filename);
+	mkdir(filename,0755);
+	GameDirRelativePath(savedirfilename,filename);
+	return;
 #endif
 
+#ifdef _WIN32
 	sprintf(filename, "%s/%s/%s%s", profile, cfgdir, gamedirname, savedirfilename);
+#endif
 }
 
 int trigger_transition_ents (edict_t *changelevel, edict_t *self)

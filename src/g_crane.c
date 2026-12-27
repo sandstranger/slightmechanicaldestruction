@@ -720,6 +720,8 @@ void G_FindCraneParts()
 			cable->crane_hoist   = hoist;
 			cable->crane_hook    = hook;
 		}
+		else
+			cable = hook->crane_cable;
 		control->crane_cable = hook->crane_cable;
 
 		if((hook->spawnflags & 1) && (hook->crane_light == NULL))

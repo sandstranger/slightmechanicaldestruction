@@ -508,7 +508,7 @@ void tracktrain_hide (edict_t *self)
 
 void tracktrain_think (edict_t *self)
 {
-	float	distance, speed, time;
+	float	distance, speed = self->moveinfo.current_speed, time = 100000;	// (as they are when the train is at its speed: they had no value then)
 	float	yaw, pitch;
 	vec3_t	forward, left, up, f1, l1, u1, v;
 	int		i;
