@@ -833,6 +833,8 @@ void crane_control_action(edict_t *control, edict_t *activator, vec3_t point)
 		center[1] = control->absmax[1];
 		center[2] = (control->absmin[2] + control->absmax[2])/2;
 		break;
+	default:
+		return;	// (no such side)
 	}
 	// now check distance from player to panel
 	VectorSubtract(activator->s.origin,center,v);

@@ -1254,6 +1254,11 @@ void ReadLevel (char *filename)
 		}
 		if (entnum == -1)
 			break;
+		if (entnum < 0 || entnum >= game.maxentities)
+		{	// (a damaged file: it was written past the entities)
+			fclose (f);
+			gi.error ("ReadLevel: entity %d out of bounds", entnum);
+		}
 		if (entnum >= globals.num_edicts)
 			globals.num_edicts = entnum+1;
 

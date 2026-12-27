@@ -1620,6 +1620,13 @@ void turret_driver_link (edict_t *self)
 	edict_t	*ent;
 
 	self->target_ent = G_PickTarget (self->target);
+	if (!self->target_ent)
+	{
+		gi.dprintf("%s at %s, target %s does not exist\n",
+			self->classname,vtos(self->s.origin),self->target?self->target:"");
+		G_FreeEdict(self);
+		return;
+	}
 	self->target_ent->owner = self;
 
 	// DWH: We no longer require turret_breach to be teamed with a turret_base UNLESS

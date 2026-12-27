@@ -447,6 +447,7 @@ void actorGrenadeLauncher (edict_t *self)
 		y = GRENADE_VELOCITY*aim[2]*t - 0.5*sv_gravity->value*t*(t+FRAMETIME);
 		v_error = target[2]-y;
 		last_error = 2*v_error;
+		last_up = forward[2];	// (it wasn't set when the first correction already made it worse)
 		for(i=0; i<10 && fabs(v_error) > 4 && fabs(v_error) < fabs(last_error); i++) {
 			drop = 0.5*sv_gravity->value*t*(t+FRAMETIME);
 			forward[2] = target[2] + drop;

@@ -1163,10 +1163,13 @@ void SP_trigger_inside (edict_t *self)
 //==================================================================================
 float weight_on_top(edict_t *ent)
 {
+	static int depth;	// (two that stand on each other: it never ended)
 	float weight;
 	int i;
 	edict_t *e;
 	weight = 0.0;
+	if(depth >= 32) return weight;
+	depth++;
 	for(i=1, e=g_edicts+i; i<globals.num_edicts; i++, e++)
 	{
 		if(!e->inuse) continue;
@@ -1176,6 +1179,7 @@ float weight_on_top(edict_t *ent)
 			weight += weight_on_top(e);
 		}
 	}
+	depth--;
 	return weight;
 }
 

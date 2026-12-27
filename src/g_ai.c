@@ -1526,7 +1526,13 @@ void ai_run (edict_t *self, float dist)
 	}
 
 	save = self->goalentity;
-	tempgoal = G_Spawn();
+	tempgoal = G_SpawnOptional();
+	if (!tempgoal)
+	{
+		if(!alreadyMoved)
+			M_MoveToGoal(self, dist);
+		return;
+	}
 	self->goalentity = tempgoal;
 
 	new = false;

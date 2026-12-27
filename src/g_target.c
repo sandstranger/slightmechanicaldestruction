@@ -1977,7 +1977,9 @@ void ThrowRock (edict_t *self, char *modelname, float speed, vec3_t origin, vec3
 	edict_t	*chunk;
 	vec_t	var = speed/5;
 
-	chunk = G_Spawn();
+	chunk = G_SpawnOptional();
+	if (!chunk)
+		return;
 	VectorCopy (origin, chunk->s.origin);
 	gi.setmodel (chunk, modelname);
 	VectorCopy(size,chunk->maxs);

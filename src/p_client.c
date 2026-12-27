@@ -1070,8 +1070,15 @@ void	SelectSpawnPoint (edict_t *ent, vec3_t origin, vec3_t angles, int *style, i
 
 		spot->count--;
 		if(!spot->count) {
-			spot->think = G_FreeEdict;
-			spot->nextthink = level.time + 1;
+			edict_t	*another = NULL;
+
+			// (not the only one of the map: a reconnect ended the game without it)
+			do another = G_Find (another, FOFS(classname), "info_player_start");
+			while (another == spot);
+			if(another) {
+				spot->think = G_FreeEdict;
+				spot->nextthink = level.time + 1;
+			}
 		}
 	}
 }
@@ -1511,7 +1518,7 @@ void PutClientInServer (edict_t *ent)
 		client->delayedstart = 5;
 	// end tpp
 
-	if(spawn_levelchange && !client->pers.chasetoggle && !client->pers.newweapon)
+	if(spawn_levelchange && !client->pers.chasetoggle && !client->pers.newweapon && client->pers.weapon)	// (none after a death)
 	{
 		// we already had a weapon when the level changed... no need to bring it up
 		int	i;

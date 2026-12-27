@@ -545,7 +545,10 @@ instead of being removed and recreated, which can cause interpolated
 angles and bad trails.
 =================
 */
-edict_t *G_Spawn (void)
+#define POLICY_DEFAULT		0
+#define POLICY_DESPERATE	1	// (anything free, even if it was freed just now)
+
+static edict_t *G_FindFreeEdict (int policy)
 {
 	int			i;
 	edict_t		*e;
@@ -555,22 +558,61 @@ edict_t *G_Spawn (void)
 	{
 		// the first couple seconds of server time can involve a lot of
 		// freeing and allocating, so relax the replacement policy
-		if (!e->inuse && ( e->freetime < 2 || level.time - e->freetime > 0.5 ) )
+		if (!e->inuse && ( policy == POLICY_DESPERATE || e->freetime < 2 || level.time - e->freetime > 0.5 ) )
 		{
 			G_InitEdict (e);
 			return e;
 		}
 	}
 
-	if (i == game.maxentities)
-		gi.error ("ED_Alloc: no free edicts");
+	return NULL;
+}
 
-	globals.num_edicts++;
+static edict_t *G_SpawnAny (void)
+{
+	edict_t		*e = G_FindFreeEdict (POLICY_DEFAULT);
+
+	if (e)
+		return e;
+
+	if (globals.num_edicts >= game.maxentities)
+		return G_FindFreeEdict (POLICY_DESPERATE);
+
+	e = &g_edicts[globals.num_edicts++];
 
 	if (developer->value && readout->value)
 		gi.dprintf("num_edicts = %d\n",globals.num_edicts);
 
 	G_InitEdict (e);
+	return e;
+}
+
+// NULL when there's hardly a place left: for gibs, debris and other things the game can do without
+// (as in yquake2: a big fight on a big map ended with an error). The last places are for shots and the like:
+// Oblivion's harvester1 begins with 890 of the 1024 taken
+#define RESERVED_EDICTS		64
+
+edict_t *G_SpawnOptional (void)
+{
+	int			i, left = game.maxentities - globals.num_edicts;
+
+	for (i=maxclients->value+1 ; i<globals.num_edicts && left < RESERVED_EDICTS ; i++)
+		if (!g_edicts[i].inuse)
+			left++;
+
+	if (left < RESERVED_EDICTS)
+		return NULL;
+
+	return G_SpawnAny ();
+}
+
+edict_t *G_Spawn (void)
+{
+	edict_t		*e = G_SpawnAny ();
+
+	if (!e)
+		gi.error ("ED_Alloc: no free edicts");
+
 	return e;
 }
 

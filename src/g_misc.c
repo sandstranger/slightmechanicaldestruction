@@ -170,7 +170,9 @@ void ThrowGib (edict_t *self, char *gibname, int damage, int type)
 	if (gibsthisframe > sv_maxgibs->value)
 		return;
 
-	gib = G_Spawn();
+	gib = G_SpawnOptional();
+	if (!gib)
+		return;
 
 	gib->classname = gi.TagMalloc (4,TAG_LEVEL);
 	strcpy(gib->classname,"gib");
@@ -431,7 +433,9 @@ void ThrowDebris (edict_t *self, char *modelname, float speed, vec3_t origin, in
 	edict_t	*chunk;
 	vec3_t	v;
 
-	chunk = G_Spawn();
+	chunk = G_SpawnOptional();
+	if (!chunk)
+		return;
 	VectorCopy (origin, chunk->s.origin);
 	gi.setmodel (chunk, modelname);
 	v[0] = 100 * crandom();

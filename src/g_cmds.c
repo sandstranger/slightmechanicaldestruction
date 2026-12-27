@@ -2189,6 +2189,11 @@ void ClientCommand (edict_t *ent)
 			GameDirRelativePath(parm,filename);
 			strcat(filename,".txt");
 			f = fopen(filename,"w");
+			if(!f)
+			{
+				gi.dprintf("can't write %s\n",filename);
+				return;
+			}
 //			for(i=0; i<globals.num_edicts; i++)
 //			{
 //				e = &g_edicts[i];

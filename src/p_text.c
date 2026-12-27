@@ -297,6 +297,7 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 			if(!f)
 			{
 				gi.dprintf("File not found:%s\n",filename);
+				free(hnd);
 				return;
 			}
 			fseek(f,0,SEEK_END);
