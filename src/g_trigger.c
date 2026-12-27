@@ -1608,7 +1608,7 @@ void SP_trigger_speaker (edict_t *self)
 	if (!strstr (st.noise, ".wav"))
 		Com_sprintf (buffer, sizeof(buffer), "%s.wav", st.noise);
 	else
-		strncpy (buffer, st.noise, sizeof(buffer));
+		Com_sprintf (buffer, sizeof(buffer), "%s", st.noise);
 	self->noise_index = gi.soundindex (buffer);
 
 	if(self->spawnflags & 1) {

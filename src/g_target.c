@@ -464,7 +464,7 @@ void use_target_changelevel (edict_t *self, edict_t *other, edict_t *activator)
 				activator->client->pers.spawn_viewangles[YAW] += angles[YAW];
 			}
 		}
-		else
+		else if (activator->client)
 		{
 			activator->client->pers.spawn_landmark = false;
 		}
@@ -2667,7 +2667,7 @@ void target_attractor_think_single(edict_t *self)
 		}
 	}
 	if (self->spawnflags & ATTRACTOR_MONSTER) {
-		for(i=1, ent=&g_edicts[i]; i<=globals.num_edicts; i++, ent++) {
+		for(i=1, ent=&g_edicts[i]; i<globals.num_edicts; i++, ent++) {
 			if (!ent->inuse) continue;
 			if (ent->health <= 0) continue;
 			if (!(ent->svflags & SVF_MONSTER)) continue;
@@ -3372,7 +3372,7 @@ void SP_target_monitor (edict_t *self)
 		if (!strstr (st.noise, ".wav"))
 			Com_sprintf (buffer, sizeof(buffer), "%s.wav", st.noise);
 		else
-			strncpy (buffer, st.noise, sizeof(buffer));
+			Com_sprintf (buffer, sizeof(buffer), "%s", st.noise);
 		self->noise_index = gi.soundindex (buffer);
 	}
 

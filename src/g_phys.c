@@ -771,7 +771,7 @@ void MoveRiders(edict_t *platform, edict_t *ignore, vec3_t move, vec3_t amove, q
 	int	i;
 	edict_t	*rider;
 
-	for(i=1, rider=g_edicts+i; i<=globals.num_edicts; i++, rider++) {
+	for(i=1, rider=g_edicts+i; i<globals.num_edicts; i++, rider++) {
 		if((rider->groundentity == platform) && (rider != ignore)) {
 			VectorAdd(rider->s.origin,move,rider->s.origin);
 			if (turn && (amove[YAW] != 0.)) {
@@ -1575,7 +1575,7 @@ float RiderMass(edict_t *platform)
 	trace_t	trace;
 	vec3_t	point;
 
-	for(i=1, rider=g_edicts+i; i<=globals.num_edicts; i++, rider++) {
+	for(i=1, rider=g_edicts+i; i<globals.num_edicts; i++, rider++) {
 		if(rider == platform) continue;
 		if(!rider->inuse) continue;
 		if(rider->groundentity == platform) {
