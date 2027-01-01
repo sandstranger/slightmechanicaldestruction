@@ -4538,6 +4538,9 @@ void target_viewshake_think(edict_t *self)
 
 void target_viewshake_use(edict_t *self, edict_t *other, edict_t *activator)
 {
+	if (!activator || !activator->client)
+		return;	/* only a player has a view: a bomb fires its targets too */
+
 	self->target_ent = activator;
 	self->holdtime = self->target_ent->client->ps.viewangles[YAW];
 
