@@ -527,7 +527,8 @@ void HuntTarget (edict_t *self)
 	if (self->monsterinfo.aiflags & AI_STAND_GROUND)
 		self->monsterinfo.stand (self);
 	else
-		self->monsterinfo.run (self);
+		if (self->monsterinfo.run)	/* (a turret's driver has no legs) */
+			self->monsterinfo.run (self);
 	VectorSubtract (self->enemy->s.origin, self->s.origin, vec);
 	self->ideal_yaw = vectoyaw(vec);
 	// wait a while before first attack
@@ -614,7 +615,8 @@ void FoundTarget (edict_t *self)
 	self->monsterinfo.pausetime = 0;
 
 	// run for it
-	self->monsterinfo.run (self);
+	if (self->monsterinfo.run)
+		self->monsterinfo.run (self);
 }
 
 
